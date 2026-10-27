@@ -1,0 +1,278 @@
+[
+  {
+    "company": "Bicol Connect BPO",
+    "title": "Customer Support Representative",
+    "category": "Customer Service / BPO",
+    "type": "Full-time",
+    "location": "Highway, Iriga City",
+    "min": 18000,
+    "max": 24000,
+    "daysAgo": 1,
+    "email": "hr@bicolconnect.example",
+    "phone": "0917 000 0101",
+    "desc": "Handle inbound chat and phone support for an overseas client. Training is paid and shifts are mid-morning to evening, so you can commute in daylight.",
+    "resp": [
+      "Answer customer questions by chat, email, and phone",
+      "Log each case accurately in the ticket system",
+      "Meet weekly quality and attendance targets"
+    ],
+    "req": [
+      "Senior high school graduate or higher",
+      "Clear spoken and written English",
+      "Willing to work a shifting schedule"
+    ]
+  },
+  {
+    "company": "Rinconada Medical Clinic",
+    "title": "Medical Receptionist",
+    "category": "Healthcare",
+    "type": "Full-time",
+    "location": "San Francisco, Iriga City",
+    "min": 14000,
+    "max": 17000,
+    "daysAgo": 2,
+    "email": "jobs@rinconadaclinic.example",
+    "phone": "0917 000 0102",
+    "desc": "Be the first face patients see. You will schedule appointments, manage records, and keep the front desk organized.",
+    "resp": [
+      "Greet and register patients",
+      "Manage the appointment calendar",
+      "Prepare daily patient files for doctors"
+    ],
+    "req": [
+      "Courteous and organized",
+      "Basic computer skills",
+      "Experience in a clinic is a plus"
+    ]
+  },
+  {
+    "company": "Mt. Asog Learning Center",
+    "title": "Elementary Teacher (Grades 1-3)",
+    "category": "Education",
+    "type": "Full-time",
+    "location": "La Anunciacion, Iriga City",
+    "min": 16000,
+    "max": 20000,
+    "daysAgo": 3,
+    "email": "admin@asoglearning.example",
+    "phone": "0917 000 0103",
+    "desc": "Teach a small multi-subject class in a private school with a friendly, supportive faculty.",
+    "resp": [
+      "Prepare and deliver daily lesson plans",
+      "Assess pupils and report progress to parents",
+      "Join school activities and meetings"
+    ],
+    "req": [
+      "Licensed Professional Teacher (LPT)",
+      "Patient and creative with young learners",
+      "Resident of or willing to move near Iriga"
+    ]
+  },
+  {
+    "company": "Camarines Web Studio",
+    "title": "Junior Web Developer",
+    "category": "IT & Tech",
+    "type": "Remote",
+    "location": "Remote, based in Camarines Sur",
+    "min": 22000,
+    "max": 35000,
+    "daysAgo": 2,
+    "email": "team@cwstudio.example",
+    "phone": "0917 000 0104",
+    "desc": "Build and maintain websites for small businesses across Bicol. You will work with senior developers and learn on real projects.",
+    "resp": [
+      "Build responsive pages using HTML, CSS, and JavaScript",
+      "Fix bugs and handle client change requests",
+      "Test sites on phones and slow connections"
+    ],
+    "req": [
+      "Portfolio or sample projects",
+      "Basic PHP or JavaScript",
+      "Reliable internet at home"
+    ]
+  },
+  {
+    "company": "Iriga Builders & Supply",
+    "title": "Welder (Structural)",
+    "category": "Skilled Trades",
+    "type": "Contract",
+    "location": "Santa Cruz Norte, Iriga City",
+    "min": 15000,
+    "max": 22000,
+    "daysAgo": 4,
+    "email": "hiring@irigabuilders.example",
+    "phone": "0917 000 0105",
+    "desc": "Six-month contract for steel fabrication on commercial building projects, with possible extension.",
+    "resp": [
+      "Weld steel frames according to drawings",
+      "Inspect welds and fix defects",
+      "Follow site safety rules"
+    ],
+    "req": [
+      "TESDA NC II in Shielded Metal Arc Welding preferred",
+      "At least 2 years of experience",
+      "Own basic safety gear"
+    ]
+  },
+  {
+    "company": "Cafe & Pension",
+    "title": "Barista / Service Crew",
+    "category": "Retail & Hospitality",
+    "type": "Part-time",
+    "location": "Santa Cruz Sur, Iriga City",
+    "min": 8000,
+    "max": 11000,
+    "daysAgo": 5,
+    "email": "hello@cafe.example",
+    "phone": "0917 000 0106",
+    "desc": "Weekend and evening shifts at a busy lakeside cafe. Ideal for students or anyone needing flexible hours.",
+    "resp": [
+      "Prepare coffee and simple food orders",
+      "Keep the counter and tables clean",
+      "Handle cash and e-wallet payments"
+    ],
+    "req": [
+      "Friendly and quick to learn",
+      "Available weekends",
+      "No experience needed, we will train you"
+    ]
+  },
+  {
+    "company": "Iriga Care Home Health",
+    "title": "Registered Nurse",
+    "category": "Healthcare",
+    "type": "Full-time",
+    "location": "San Nicolas, Iriga City",
+    "min": 25000,
+    "max": 32000,
+    "daysAgo": 1,
+    "email": "recruit@irigacare.example",
+    "phone": "0917 000 0107",
+    "desc": "Provide nursing care to patients in a community health program covering several towns in the Rinconada area.",
+    "resp": [
+      "Assess and monitor patients",
+      "Administer medication and treatments",
+      "Keep accurate nursing records"
+    ],
+    "req": [
+      "Valid PRC license",
+      "At least 1 year of experience",
+      "Comfortable with field visits"
+    ]
+  },
+  {
+    "company": "Rinconada Mart",
+    "title": "Store Cashier",
+    "category": "Retail & Hospitality",
+    "type": "Full-time",
+    "location": "San Roque, Iriga City",
+    "min": 11000,
+    "max": 13500,
+    "daysAgo": 6,
+    "email": "hr@rinconadamart.example",
+    "phone": "0917 000 0108",
+    "desc": "Handle checkout and help keep the store tidy at a growing neighborhood supermarket.",
+    "resp": [
+      "Scan items and process payments",
+      "Balance the cash drawer each shift",
+      "Help restock shelves when needed"
+    ],
+    "req": [
+      "Honest and accurate with cash",
+      "Senior high school graduate",
+      "Able to stand for long hours"
+    ]
+  },
+  {
+    "company": "Bicol Solar Works",
+    "title": "Solar Panel Installer",
+    "category": "Skilled Trades",
+    "type": "Full-time",
+    "location": "San Isidro, Iriga City",
+    "min": 16000,
+    "max": 21000,
+    "daysAgo": 3,
+    "email": "jobs@bicolsolar.example",
+    "phone": "0917 000 0109",
+    "desc": "Install rooftop solar for homes and small businesses. Training on roof safety and electrical work is provided.",
+    "resp": [
+      "Mount panels and wire inverters",
+      "Test and commission systems",
+      "Explain system use to homeowners"
+    ],
+    "req": [
+      "Electrical or construction background",
+      "Comfortable working at heights",
+      "Valid driver's license is a plus"
+    ]
+  },
+  {
+    "company": "Iriga Voice Solutions",
+    "title": "Technical Support Agent",
+    "category": "Customer Service / BPO",
+    "type": "Remote",
+    "location": "Remote, Iriga City",
+    "min": 20000,
+    "max": 28000,
+    "daysAgo": 2,
+    "email": "apply@irigavoice.example",
+    "phone": "0917 000 0110",
+    "desc": "Work-from-home tech support for a US telecom client. Company provides the equipment after training.",
+    "resp": [
+      "Troubleshoot internet and device issues",
+      "Document calls and escalate when needed",
+      "Maintain quality scores"
+    ],
+    "req": [
+      "Strong English communication",
+      "Stable internet of at least 20 Mbps",
+      "Quiet workspace at home"
+    ]
+  },
+  {
+    "company": "Sagrada Computer Shop",
+    "title": "IT Technician",
+    "category": "IT & Tech",
+    "type": "Full-time",
+    "location": "Sagrada, Iriga City",
+    "min": 14000,
+    "max": 18000,
+    "daysAgo": 7,
+    "email": "shop@sagradacomputers.example",
+    "phone": "0917 000 0111",
+    "desc": "Repair laptops and desktops, set up networks for small offices, and help walk-in customers.",
+    "resp": [
+      "Diagnose and repair hardware problems",
+      "Install software and operating systems",
+      "Set up routers and CCTV for clients"
+    ],
+    "req": [
+      "Computer hardware servicing training (TESDA or similar)",
+      "Good customer manner",
+      "Quick learner"
+    ]
+  },
+  {
+    "company": "Iriga Learning Hub",
+    "title": "Online English Tutor",
+    "category": "Education",
+    "type": "Part-time",
+    "location": "Remote, Iriga City",
+    "min": 9000,
+    "max": 15000,
+    "daysAgo": 4,
+    "email": "tutors@irigahub.example",
+    "phone": "0917 000 0112",
+    "desc": "Teach conversational English to students online during evening hours. Lesson materials are provided.",
+    "resp": [
+      "Conduct 25-minute online lessons",
+      "Give simple feedback after each class",
+      "Be on time for scheduled sessions"
+    ],
+    "req": [
+      "College level or higher",
+      "Clear pronunciation",
+      "Laptop and a headset"
+    ]
+  }
+]
