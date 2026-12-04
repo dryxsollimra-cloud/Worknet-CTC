@@ -1,9 +1,9 @@
 const jwt = require('jsonwebtoken');
 const config = require('../config');
-const { pool } = require('../db');
+const { db } = require('../db');
 
 function issueCookie(res, userId) {
-  const token = jwt.sign({ sub: userId }, config.jwtSecret, { expiresIn: config.tokenTtlSeconds });
+  const token = jwt.sign({ sub: String(userId) }, config.jwtSecret, { expiresIn: config.tokenTtlSeconds });
   res.cookie(config.cookieName, token, {
     httpOnly: true,
     sameSite: 'strict',
@@ -24,10 +24,10 @@ async function attachUser(req, _res, next) {
   if (token) {
     try {
       const { sub } = jwt.verify(token, config.jwtSecret);
-      const [rows] = await pool.query('SELECT id, name, email, role FROM users WHERE id = ?', [sub]);
-      req.user = rows[0] || null;
+      const user = await db.collection('users').doc(sub).get();
+      req.user = user.exists ? { id: user.id, ...user.data() } : null;
     } catch (err) {
-      // Bad/expired token = logged out. A database failure should surface as an error instead.
+      // Bad/expired token = logged out. A Firestore failure should surface as an error instead.
       if (!['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'].includes(err.name)) return next(err);
     }
   }

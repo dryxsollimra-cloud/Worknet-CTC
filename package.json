@@ -1,7 +1,7 @@
 {
   "name": "worknet",
   "version": "1.0.0",
-  "description": "WorkNet - local job board for Iriga City (Node.js + Express + MariaDB)",
+  "description": "WorkNet - local job board for Iriga City (Node.js + Express + Firebase)",
   "private": true,
   "main": "server.js",
   "engines": {
@@ -13,10 +13,9 @@
     "build:css": "tailwindcss -c tailwind.config.js -i ./src/input.css -o ./public/css/tailwind.css --minify",
     "watch:css": "tailwindcss -c tailwind.config.js -i ./src/input.css -o ./public/css/tailwind.css --watch",
     "check": "node --check server.js",
-    "db:setup": "node scripts/db-setup.js",
-    "db:start": "node scripts/db-start.js",
     "db:clear-jobs": "node scripts/clear-jobs.js --yes",
-    "setup": "npm run db:setup && npm run build:css"
+    "setup": "npm run build:css",
+    "test": "node --test"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

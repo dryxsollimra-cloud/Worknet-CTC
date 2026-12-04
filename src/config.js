@@ -13,21 +13,16 @@ if (!jwtSecret || jwtSecret.length < 32) {
   console.warn('[config] JWT_SECRET not set - using a temporary one. Logins reset on every restart.');
 }
 
-const resolve = (p, fallback) => path.resolve(root, p || fallback);
-
 module.exports = {
   root,
   isProd,
   port: Number(process.env.PORT) || 3000,
   jwtSecret,
-  db: {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'worknet',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'worknet'
+  firebase: {
+    projectId: process.env.FIREBASE_PROJECT_ID || '',
+    serviceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '',
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || ''
   },
-  uploadDir: resolve(process.env.UPLOAD_DIR, './uploads'),
   trustProxy: process.env.TRUST_PROXY === '1',
   cookieName: 'wn_token',
   tokenTtlSeconds: 60 * 60 * 24 * 7,

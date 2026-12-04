@@ -202,8 +202,8 @@
   $('jobGrid').addEventListener('click', function (e) {
     var o = e.target.closest('[data-open]');
     var s = e.target.closest('[data-save]');
-    if (o) openJob(Number(o.getAttribute('data-open')));
-    else if (s) toggleSave(Number(s.getAttribute('data-save')));
+    if (o) openJob(o.getAttribute('data-open'));
+    else if (s) toggleSave(s.getAttribute('data-save'));
   });
 
   document.addEventListener('click', function (e) {

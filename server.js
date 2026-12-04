@@ -56,11 +56,11 @@ app.use((err, req, res, _next) => {
   res.status(500).json({ error: 'Something went wrong on our side. Please try again.' });
 });
 
-// Create tables / seed first, then accept traffic.
+// Verify Firestore before accepting traffic.
 initDb().then(() => {
   app.listen(config.port, () => console.log(`WorkNet running at http://localhost:${config.port}`));
 }).catch((err) => {
-  console.error('Could not connect to MariaDB or prepare the schema:', err.message);
-  console.error('Check DB_HOST / DB_USER / DB_PASSWORD / DB_NAME in .env and that MariaDB is running (see db/setup.sql).');
+  console.error('Could not connect to Firestore:', err.message);
+  console.error('Check FIREBASE_PROJECT_ID and Firebase Admin credentials in FIREBASE_SERVICE_ACCOUNT_JSON or GOOGLE_APPLICATION_CREDENTIALS.');
   process.exit(1);
 });

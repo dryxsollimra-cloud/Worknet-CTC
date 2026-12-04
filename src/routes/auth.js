@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
-const { pool } = require('../db');
+const { db, userDocumentId } = require('../db');
 const wrap = require('../async');
 const { ROLES } = require('../constants');
 const { str, isEmail } = require('../validate');
@@ -38,14 +38,23 @@ router.post('/register', limiter, wrap(async (req, res) => {
   if (!ROLES.includes(role)) return res.status(400).json({ error: 'Choose job seeker or employer.' });
 
   const hash = await bcrypt.hash(password, 12);
+  const userRef = db.collection('users').doc(userDocumentId(email));
   try {
-    const [r] = await pool.query('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)', [name, email, hash, role]);
-    issueCookie(res, r.insertId);
-    res.status(201).json({ user: { id: r.insertId, name, email, role } });
+    await db.runTransaction(async (transaction) => {
+      const existing = await transaction.get(userRef);
+      if (existing.exists) {
+        const err = new Error('Account already exists.');
+        err.code = 'email-already-exists';
+        throw err;
+      }
+      transaction.create(userRef, { name, email, password_hash: hash, role, created_at: new Date() });
+    });
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') return res.status(409).json(DUP);
+    if (err.code === 'email-already-exists') return res.status(409).json(DUP);
     throw err;
   }
+  issueCookie(res, userRef.id);
+  res.status(201).json({ user: { id: userRef.id, name, email, role } });
 }));
 
 router.post('/login', limiter, wrap(async (req, res) => {
@@ -53,8 +62,8 @@ router.post('/login', limiter, wrap(async (req, res) => {
   const password = typeof req.body.password === 'string' ? req.body.password : '';
   if (!email || !password) return res.status(400).json({ error: 'Enter your email and password.' });
 
-  const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
-  const user = rows[0];
+  const snapshot = await db.collection('users').doc(userDocumentId(email)).get();
+  const user = snapshot.exists ? { id: snapshot.id, ...snapshot.data() } : null;
   const ok = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
   if (!user || !ok) return res.status(401).json({ error: 'Email or password is incorrect.' });
 
