@@ -1,5 +1,6 @@
 node_modules/
 .env
+worknet-ctc-11303-aafb353543e7.json
 uploads/*
 !uploads/.gitkeep
 public/css/tailwind.css
