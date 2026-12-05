@@ -129,7 +129,7 @@
         '</div>' +
         '<div class="mt-4 flex flex-wrap gap-2">' +
           (job ? '<button type="button" data-applied-job="' + esc(job.id) + '" class="h-9 px-4 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium">View job</button>' : '') +
-          '<button type="button" data-delete-application="' + esc(application.id) + '" class="h-9 px-4 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/30 text-sm font-medium">Delete</button>' +
+          '<button type="button" data-delete-application="' + esc(application.id) + '" aria-label="Remove application for ' + esc(job ? job.title : 'this job') + '" class="h-9 px-4 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/30 text-sm font-medium">Remove</button>' +
         '</div>';
       list.appendChild(card);
     });
