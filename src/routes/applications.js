@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const express = require('express');
 const multer = require('multer');
 const config = require('../config');
-const { db, getStorageBucket, applicationDocumentId } = require('../db');
+const { db, saveResume, readResume, deleteResume, applicationDocumentId } = require('../db');
 const wrap = require('../async');
 const { str, isEmail, isPhone } = require('../validate');
 const { requireRole } = require('../middleware/auth');
@@ -58,15 +58,11 @@ router.post('/job/:jobId', requireRole('seeker'), (req, res, next) => {
       }
 
       const applicationRef = db.collection('applications').doc(applicationDocumentId(jobRef.id, req.user.id));
-      const storagePath = `resumes/${applicationRef.id}/${crypto.randomUUID()}${ext}`;
+      let storagePath = `resumes/${applicationRef.id}/${crypto.randomUUID()}${ext}`;
       const originalName = file.originalname.split(/[\\/]/).pop().replace(/[\r\n]/g, '').slice(0, 200);
-      let bucket;
       try {
-        bucket = getStorageBucket();
-        await bucket.file(storagePath).save(file.buffer, {
-          resumable: false,
-          metadata: { contentType: file.mimetype }
-        });
+        const savedPath = await saveResume(storagePath, file.buffer, file.mimetype);
+        storagePath = savedPath;
       } catch (storageError) {
         console.error('Could not upload resume to Firebase Storage:', storageError.message);
         return res.status(503).json({ error: 'Resume upload is temporarily unavailable. Please try again.' });
@@ -103,7 +99,7 @@ router.post('/job/:jobId', requireRole('seeker'), (req, res, next) => {
         });
       } catch (transactionError) {
         try {
-          await bucket.file(storagePath).delete({ ignoreNotFound: true });
+          await deleteResume(storagePath);
         } catch (cleanupError) {
           console.error('Could not remove an unclaimed resume from Firebase Storage:', cleanupError.message);
         }
@@ -144,10 +140,14 @@ router.get('/:id/cv', requireRole('employer'), wrap(async (req, res) => {
   if (!job.exists || job.data().user_id !== req.user.id) {
     return res.status(404).json({ error: 'Application not found.' });
   }
-  const file = getStorageBucket().file(data.cv_file);
-  const [exists] = await file.exists();
-  if (!exists) return res.status(404).json({ error: 'File not found.' });
-  const [bytes] = await file.download();
+  let bytes;
+  try {
+    bytes = await readResume(data.cv_file);
+  } catch (error) {
+    console.error('Could not download resume:', error.message);
+    return res.status(503).json({ error: 'Resume is temporarily unavailable. Please try again.' });
+  }
+  if (!bytes) return res.status(404).json({ error: 'File not found.' });
   res.type(data.cv_mime).attachment(data.cv_original).send(bytes);
 }));
 

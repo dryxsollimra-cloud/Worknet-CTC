@@ -1,6 +1,6 @@
 // npm run db:clear-jobs  -  deletes all jobs, applications, saved jobs, and their stored resumes.
 require('dotenv').config();
-const { db, getStorageBucket } = require('../src/db');
+const { db, deleteResume } = require('../src/db');
 
 async function deleteCollection(name, beforeDelete) {
   const collection = db.collection(name);
@@ -28,7 +28,7 @@ async function main() {
   try {
     const applications = await deleteCollection('applications', async (doc) => {
       const { cv_file: cvFile } = doc.data();
-      if (cvFile) await getStorageBucket().file(cvFile).delete({ ignoreNotFound: true });
+      if (cvFile) await deleteResume(cvFile);
     });
     const savedJobs = await deleteCollection('saved_jobs');
     const jobs = await deleteCollection('jobs');
