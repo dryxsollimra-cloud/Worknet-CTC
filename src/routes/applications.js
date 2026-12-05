@@ -11,9 +11,9 @@ const { requireRole } = require('../middleware/auth');
 const router = express.Router();
 
 const ALLOWED = {
-  '.pdf': ['application/pdf'],
-  '.doc': ['application/msword'],
-  '.docx': ['application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+  '.pdf': true,
+  '.doc': true,
+  '.docx': true
 };
 
 const upload = multer({
@@ -21,7 +21,7 @@ const upload = multer({
   limits: { fileSize: config.maxCvBytes, files: 1, fields: 10 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (!ALLOWED[ext] || !ALLOWED[ext].includes(file.mimetype)) {
+    if (!ALLOWED[ext]) {
       return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'cv'));
     }
     cb(null, true);
@@ -59,12 +59,18 @@ router.post('/job/:jobId', requireRole('seeker'), (req, res, next) => {
 
       const applicationRef = db.collection('applications').doc(applicationDocumentId(jobRef.id, req.user.id));
       const storagePath = `resumes/${applicationRef.id}/${crypto.randomUUID()}${ext}`;
-      const bucket = getStorageBucket();
       const originalName = file.originalname.split(/[\\/]/).pop().replace(/[\r\n]/g, '').slice(0, 200);
-      await bucket.file(storagePath).save(file.buffer, {
-        resumable: false,
-        metadata: { contentType: file.mimetype }
-      });
+      let bucket;
+      try {
+        bucket = getStorageBucket();
+        await bucket.file(storagePath).save(file.buffer, {
+          resumable: false,
+          metadata: { contentType: file.mimetype }
+        });
+      } catch (storageError) {
+        console.error('Could not upload resume to Firebase Storage:', storageError.message);
+        return res.status(503).json({ error: 'Resume upload is temporarily unavailable. Please try again.' });
+      }
 
       try {
         await db.runTransaction(async (transaction) => {
