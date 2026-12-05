@@ -94,6 +94,8 @@ router.post('/job/:jobId', requireRole('seeker'), (req, res, next) => {
             cv_file: storagePath,
             cv_original: originalName,
             cv_mime: file.mimetype,
+            status: 'pending',
+            updated_at: new Date(),
             created_at: new Date()
           });
         });
@@ -118,6 +120,56 @@ router.post('/job/:jobId', requireRole('seeker'), (req, res, next) => {
   });
 });
 
+// ---- Job seeker side: view all applications and their status ----
+router.get('/mine', requireRole('seeker'), wrap(async (req, res) => {
+  const snapshot = await db.collection('applications').where('user_id', '==', req.user.id).get();
+  const applications = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  applications.sort((a, b) => {
+    const aTime = a.created_at && typeof a.created_at.toMillis === 'function' ? a.created_at.toMillis() : 0;
+    const bTime = b.created_at && typeof b.created_at.toMillis === 'function' ? b.created_at.toMillis() : 0;
+    return bTime - aTime;
+  });
+
+  const items = await Promise.all(applications.map(async (application) => {
+    const job = await db.collection('jobs').doc(application.job_id).get();
+    const status = ['pending', 'approved', 'denied'].includes(application.status)
+      ? application.status
+      : 'pending';
+    if (!job.exists) {
+      return {
+        id: application.id,
+        job_id: application.job_id,
+        status,
+        created_at: application.created_at && typeof application.created_at.toDate === 'function'
+          ? application.created_at.toDate()
+          : null,
+        job: null
+      };
+    }
+    const data = job.data();
+    return {
+      id: application.id,
+      job_id: job.id,
+      status,
+      created_at: application.created_at && typeof application.created_at.toDate === 'function'
+        ? application.created_at.toDate()
+        : null,
+      job: {
+        id: job.id,
+        company: data.company,
+        title: data.title,
+        location: data.location,
+        category: data.category,
+        type: data.type,
+        min: data.min_pay,
+        max: data.max_pay
+      }
+    };
+  }));
+
+  res.json({ applications: items });
+}));
+
 // ---- Employer side: view applicants for jobs you posted ----
 router.get('/job/:jobId', requireRole('employer'), wrap(async (req, res) => {
   const job = await db.collection('jobs').doc(req.params.jobId).get();
@@ -126,10 +178,32 @@ router.get('/job/:jobId', requireRole('employer'), wrap(async (req, res) => {
   const applications = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
     .sort((a, b) => b.created_at.toMillis() - a.created_at.toMillis());
   res.json({
-    applications: applications.map(({ id, name, phone, email, note, cv_original, created_at }) => ({
-      id, name, phone, email, note, cv_original, created_at: created_at.toDate()
+    applications: applications.map(({ id, name, phone, email, note, cv_original, status, created_at }) => ({
+      id, name, phone, email, note, cv_original,
+      status: ['pending', 'approved', 'denied'].includes(status) ? status : 'pending',
+      created_at: created_at.toDate()
     }))
   });
+}));
+
+router.patch('/:id/status', requireRole('employer'), wrap(async (req, res) => {
+  const status = str(req.body && req.body.status);
+  if (!['pending', 'approved', 'denied'].includes(status)) {
+    return res.status(400).json({ error: 'Status must be pending, approved, or denied.' });
+  }
+
+  const applicationRef = db.collection('applications').doc(req.params.id);
+  const application = await applicationRef.get();
+  if (!application.exists) return res.status(404).json({ error: 'Application not found.' });
+
+  const data = application.data();
+  const job = await db.collection('jobs').doc(data.job_id).get();
+  if (!job.exists || job.data().user_id !== req.user.id) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
+
+  await applicationRef.update({ status, updated_at: new Date() });
+  res.json({ ok: true, status });
 }));
 
 router.get('/:id/cv', requireRole('employer'), wrap(async (req, res) => {

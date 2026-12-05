@@ -10,6 +10,7 @@
   var authPending = null;
   var authLast = null;
   var activeJob = null;
+  var appliedJobs = [];
   var lastFocus = null;
   var loadSeq = 0;
 
@@ -75,6 +76,74 @@
   function loadSaved() {
     if (!currentUser) { saved = []; return Promise.resolve(); }
     return api('/saved').then(function (d) { saved = d.ids; }).catch(function () { saved = []; });
+  }
+
+  function loadAppliedJobs() {
+    if (!currentUser || currentUser.role !== 'seeker') {
+      appliedJobs = [];
+      return Promise.resolve();
+    }
+    return api('/applications/mine')
+      .then(function (d) { appliedJobs = d.applications; })
+      .catch(function (e) { toast(e.message); appliedJobs = []; });
+  }
+
+  function statusClass(status) {
+    if (status === 'approved') return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+    if (status === 'denied') return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+    return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+  }
+
+  function statusLabel(status) {
+    if (status === 'approved') return 'Approved';
+    if (status === 'denied') return 'Denied';
+    return 'Pending';
+  }
+
+  function renderAppliedJobs() {
+    $('appliedCount').textContent = appliedJobs.length === 1
+      ? '1 application'
+      : appliedJobs.length + ' applications';
+    var list = $('appliedList');
+    list.innerHTML = '';
+    if (!appliedJobs.length) {
+      list.innerHTML =
+        '<div class="text-center py-10 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">' +
+          '<p class="font-display font-bold text-lg text-navy-900 dark:text-white">No applications yet</p>' +
+          '<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Jobs you apply for will appear here.</p>' +
+        '</div>';
+      return;
+    }
+    appliedJobs.forEach(function (application) {
+      var status = application.status || 'pending';
+      var job = application.job;
+      var card = document.createElement('article');
+      card.className = 'rounded-xl border border-slate-200 dark:border-slate-700 p-4';
+      card.innerHTML =
+        '<div class="flex flex-wrap items-start justify-between gap-3">' +
+          '<div>' +
+            '<h3 class="font-display font-bold text-lg text-navy-900 dark:text-white">' + esc(job ? job.title : 'Job no longer available') + '</h3>' +
+            '<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">' + esc(job ? job.company : 'This listing was removed') + (job && job.location ? ' · ' + esc(job.location) : '') + '</p>' +
+          '</div>' +
+          '<span class="text-xs font-semibold rounded-full px-3 py-1.5 ' + statusClass(status) + '">' + statusLabel(status) + '</span>' +
+        '</div>' +
+        (job ? '<button type="button" data-applied-job="' + esc(job.id) + '" class="mt-4 h-9 px-4 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium">View job</button>' : '');
+      list.appendChild(card);
+    });
+  }
+
+  function openAppliedJobs() {
+    if (!currentUser) {
+      openAuth('login', 'Log in to view your applied jobs.');
+      return;
+    }
+    if (currentUser.role !== 'seeker') {
+      toast('Only job seeker accounts can view applied jobs.');
+      return;
+    }
+    openModal($('appliedModal'));
+    $('appliedList').innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400">Loading applications...</p>';
+    loadAppliedJobs().then(renderAppliedJobs);
   }
 
   function buildChips() {
@@ -167,10 +236,16 @@
     if (f) setTimeout(function () { f.focus(); }, 30);
   }
   function closeModals() {
-    ['jobModal', 'postModal'].forEach(function (id) { $(id).classList.add('hidden'); });
+    ['jobModal', 'postModal', 'appliedModal'].forEach(function (id) { $(id).classList.add('hidden'); });
     document.body.style.overflow = '';
     activeJob = null;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function closeAppliedJobs() {
+    $('appliedModal').classList.add('hidden');
+    var otherOpen = !$('jobModal').classList.contains('hidden') || !$('postModal').classList.contains('hidden') || !$('authModal').classList.contains('hidden');
+    if (!otherOpen) document.body.style.overflow = '';
   }
 
   function openJob(id) {
@@ -206,9 +281,24 @@
     else if (s) toggleSave(s.getAttribute('data-save'));
   });
 
+  $('appliedList').addEventListener('click', function (e) {
+    var button = e.target.closest('[data-applied-job]');
+    if (!button) return;
+    var id = button.getAttribute('data-applied-job');
+    api('/jobs/' + id).then(function (d) {
+      var existing = jobs.findIndex(function (job) { return job.id === d.job.id; });
+      if (existing === -1) jobs.push(d.job);
+      else jobs[existing] = d.job;
+      closeAppliedJobs();
+      openJob(id);
+    }).catch(function (ex) { toast(ex.message); });
+  });
+
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-close]')) closeModals();
+    if (e.target.closest('[data-close-applied]')) closeAppliedJobs();
     if (e.target.closest('[data-close-auth]')) { authPending = null; closeAuth(); }
+    if (e.target.closest('[data-open-applied]')) openAppliedJobs();
     if (e.target.closest('[data-open-post]')) requestPost();
     var a = e.target.closest('[data-auth]');
     if (a) {
@@ -222,6 +312,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (!$('authModal').classList.contains('hidden')) { authPending = null; closeAuth(); }
+    else if (!$('appliedModal').classList.contains('hidden')) closeAppliedJobs();
     else closeModals();
   });
 
@@ -306,6 +397,8 @@
     $('jobs').scrollIntoView();
   });
 
+  $('appliedJobsNav').addEventListener('click', openAppliedJobs);
+
   $('themeToggle').addEventListener('click', function () {
     var on = document.documentElement.classList.toggle('dark');
     try { localStorage.setItem('ljh-theme', on ? 'dark' : 'light'); } catch (e) {}
@@ -352,12 +445,15 @@
 
   function renderAuth() {
     var box = $('authArea');
+    var appliedNav = $('appliedJobsNav');
+    appliedNav.classList.toggle('hidden', !currentUser || currentUser.role !== 'seeker');
     if (!currentUser) {
       box.innerHTML =
         '<button type="button" data-auth="login" class="h-10 px-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Log in</button>' +
         '<button type="button" data-auth="register" class="h-10 px-3 rounded-lg text-sm font-semibold border border-navy-800 dark:border-emerald-400 text-navy-800 dark:text-emerald-300 hover:bg-slate-100 dark:hover:bg-slate-800">Sign up</button>';
     } else {
       box.innerHTML =
+        (currentUser.role === 'seeker' ? '<button type="button" data-open-applied class="md:hidden h-10 px-3 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800">Applied jobs</button>' : '') +
         '<span class="hidden sm:flex items-center gap-2 mr-1">' +
           '<span class="w-8 h-8 rounded-full bg-emerald-500 text-navy-950 font-semibold grid place-items-center text-sm">' + esc(initials(currentUser.name) || 'U') + '</span>' +
           '<span class="leading-tight"><span class="block text-sm font-medium max-w-[120px] truncate">' + esc(currentUser.name) + '</span><span class="block text-xs text-slate-500 dark:text-slate-400">' + (currentUser.role === 'employer' ? 'Employer' : 'Job seeker') + '</span></span>' +
@@ -398,24 +494,7 @@
 
   function closeAuth() {
     $('authModal').classList.add('hidden');
-    var otherOpen = !$('jobModal').classList.contains('hidden') || !$('postModal').classList.contains('hidden');
-    if (!otherOpen) document.body.style.overflow = '';
-    if (authLast && authLast.focus) authLast.focus();
-  }
-
-  function openAuth(mode, msg, role) {
-    authLast = document.activeElement;
-    $('authForm').reset();
-    setAuthMode(mode, msg || '');
-    if (role) $('authForm').elements.role.value = role;
-    $('authModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-    setTimeout(function () { $('authForm').elements.email.focus(); }, 30);
-  }
-
-  function closeAuth() {
-    $('authModal').classList.add('hidden');
-    var otherOpen = !$('jobModal').classList.contains('hidden') || !$('postModal').classList.contains('hidden');
+    var otherOpen = !$('jobModal').classList.contains('hidden') || !$('postModal').classList.contains('hidden') || !$('appliedModal').classList.contains('hidden');
     if (!otherOpen) document.body.style.overflow = '';
     if (authLast && authLast.focus) authLast.focus();
   }
@@ -442,12 +521,18 @@
       $('savedOnly').checked = false;
       renderAuth();
       render();
+      appliedJobs = [];
+      closeAppliedJobs();
       if (activeJob) { updateApplyGate(); $('jmSave').textContent = 'Save job'; }
       closeModalsKeepJob();
       toast('You are logged out.');
     });
   }
-  function closeModalsKeepJob() { $('postModal').classList.add('hidden'); if ($('jobModal').classList.contains('hidden')) document.body.style.overflow = ''; }
+  function closeModalsKeepJob() {
+    $('postModal').classList.add('hidden');
+    $('appliedModal').classList.add('hidden');
+    if ($('jobModal').classList.contains('hidden')) document.body.style.overflow = '';
+  }
 
   // Re-sync with the server if a request comes back 401/403 (e.g. the session expired).
   function checkSession() {
