@@ -33,7 +33,7 @@ npm run dev                  # http://localhost:3000
 
 For local environment variables, copy `.env.example` to `.env`, then set the Firebase project and bucket values, `JWT_SECRET`, and `GOOGLE_APPLICATION_CREDENTIALS`. Do not paste credentials into `.env.example`.
 
-On Render, use `npm install` as the build command and `npm start` as the start command. The install step automatically compiles the Tailwind stylesheet, including on production installs. Set the Firebase and production environment variables above in the Render dashboard. Uploaded CVs are stored in Firebase Storage rather than the ephemeral Render filesystem.
+On Render, use `npm install` as the build command and `npm start` as the start command. The install step automatically compiles the Tailwind stylesheet, including on production installs. Set the Firebase and production environment variables above in the Render dashboard. Uploaded CVs are stored in Firebase Storage when `FIREBASE_STORAGE_BUCKET` is configured. If Storage is not configured, the app temporarily stores CVs in the `uploads/` directory. That directory is local to the running server and may be lost after a restart or redeploy, so configure Firebase Storage for persistent uploads.
 
 ## Dependencies
 Runtime: express, firebase-admin, bcryptjs, jsonwebtoken, cookie-parser, multer, helmet, express-rate-limit, dotenv, tailwindcss 3.4.17 (used to compile CSS during install)

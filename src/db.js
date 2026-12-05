@@ -55,9 +55,6 @@ async function saveResume(storagePath, buffer, contentType) {
     });
     return storagePath;
   }
-  if (config.isProd) {
-    throw new Error('FIREBASE_STORAGE_BUCKET must be set to enable resume uploads.');
-  }
   const localPath = path.resolve(config.root, 'uploads', storagePath);
   await fs.mkdir(path.dirname(localPath), { recursive: true });
   await fs.writeFile(localPath, buffer, { flag: 'wx' });
