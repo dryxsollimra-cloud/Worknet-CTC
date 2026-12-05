@@ -206,6 +206,25 @@ router.patch('/:id/status', requireRole('employer'), wrap(async (req, res) => {
   res.json({ ok: true, status });
 }));
 
+router.delete('/:id', requireRole('seeker'), wrap(async (req, res) => {
+  const applicationRef = db.collection('applications').doc(req.params.id);
+  const application = await applicationRef.get();
+  if (!application.exists) return res.status(404).json({ error: 'Application not found.' });
+
+  const data = application.data();
+  if (data.user_id !== req.user.id) {
+    return res.status(404).json({ error: 'Application not found.' });
+  }
+
+  await applicationRef.delete();
+  if (data.cv_file) {
+    await deleteResume(data.cv_file).catch((cleanupError) => {
+      console.error('Could not remove deleted application resume:', cleanupError.message);
+    });
+  }
+  res.json({ ok: true });
+}));
+
 router.get('/:id/cv', requireRole('employer'), wrap(async (req, res) => {
   const application = await db.collection('applications').doc(req.params.id).get();
   if (!application.exists) return res.status(404).json({ error: 'Application not found.' });

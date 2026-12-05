@@ -127,7 +127,10 @@
           '</div>' +
           '<span class="text-xs font-semibold rounded-full px-3 py-1.5 ' + statusClass(status) + '">' + statusLabel(status) + '</span>' +
         '</div>' +
-        (job ? '<button type="button" data-applied-job="' + esc(job.id) + '" class="mt-4 h-9 px-4 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium">View job</button>' : '');
+        '<div class="mt-4 flex flex-wrap gap-2">' +
+          (job ? '<button type="button" data-applied-job="' + esc(job.id) + '" class="h-9 px-4 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium">View job</button>' : '') +
+          '<button type="button" data-delete-application="' + esc(application.id) + '" class="h-9 px-4 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/30 text-sm font-medium">Delete</button>' +
+        '</div>';
       list.appendChild(card);
     });
   }
@@ -282,6 +285,22 @@
   });
 
   $('appliedList').addEventListener('click', function (e) {
+    var deleteButton = e.target.closest('[data-delete-application]');
+    if (deleteButton) {
+      var applicationId = deleteButton.getAttribute('data-delete-application');
+      if (!window.confirm('Delete this job application?')) return;
+      deleteButton.disabled = true;
+      api('/applications/' + applicationId, { method: 'DELETE' }).then(function () {
+        appliedJobs = appliedJobs.filter(function (application) { return application.id !== applicationId; });
+        renderAppliedJobs();
+        toast('Application deleted.');
+      }).catch(function (ex) {
+        deleteButton.disabled = false;
+        toast(ex.message);
+      });
+      return;
+    }
+
     var button = e.target.closest('[data-applied-job]');
     if (!button) return;
     var id = button.getAttribute('data-applied-job');
